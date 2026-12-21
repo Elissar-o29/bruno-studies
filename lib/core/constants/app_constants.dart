@@ -7,6 +7,9 @@ abstract final class AppConstants {
   /// How much the + / − buttons change a task's progress.
   static const int progressStep = 10;
 
+  // Auth
+  static const int minPasswordLength = 6;
+
   // Email verification
   static const int resendEmailCooldownSeconds = 30;
 

@@ -11,6 +11,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.success,
     required this.textSecondary,
     required this.inputFill,
+    required this.fieldFill,
     required this.cardOnPrimary,
   });
 
@@ -26,6 +27,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Text field fill (Secondary Pink in the design).
   final Color inputFill;
 
+  /// Neutral text field fill (auth screens): light gray / dark surfaceHigh.
+  final Color fieldFill;
+
   /// Text / icons drawn on top of pink cards.
   final Color cardOnPrimary;
 
@@ -34,6 +38,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     success: AppColors.success,
     textSecondary: AppColors.gray,
     inputFill: AppColors.secondary,
+    fieldFill: AppColors.fieldGray,
     cardOnPrimary: AppColors.white,
   );
 
@@ -42,6 +47,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     success: AppColors.success,
     textSecondary: AppColors.darkGray,
     inputFill: AppColors.secondary,
+    fieldFill: AppColors.darkSurfaceHigh,
     cardOnPrimary: AppColors.white,
   );
 
@@ -51,6 +57,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? success,
     Color? textSecondary,
     Color? inputFill,
+    Color? fieldFill,
     Color? cardOnPrimary,
   }) {
     return AppPalette(
@@ -58,6 +65,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       success: success ?? this.success,
       textSecondary: textSecondary ?? this.textSecondary,
       inputFill: inputFill ?? this.inputFill,
+      fieldFill: fieldFill ?? this.fieldFill,
       cardOnPrimary: cardOnPrimary ?? this.cardOnPrimary,
     );
   }
@@ -70,6 +78,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
       success: Color.lerp(success, other.success, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       inputFill: Color.lerp(inputFill, other.inputFill, t)!,
+      fieldFill: Color.lerp(fieldFill, other.fieldFill, t)!,
       cardOnPrimary: Color.lerp(cardOnPrimary, other.cardOnPrimary, t)!,
     );
   }

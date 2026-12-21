@@ -56,7 +56,6 @@ lib/
     data:         models/, datasources/, repositories/ (impl)
     presentation: cubit/, pages/, widgets/
   features: auth, subjects, tasks, home (presentation only), profile, settings
-  dev/            temporary Phase 1 check screen — delete in Phase 3
 ```
 - **Entities** hold business logic (`StudyTask.status`, `Subject.progress`). The task entity is **`StudyTask`** (`study_task.dart`) because fpdart already exports a `Task` class. **Models** map Firestore ⇄ entities (`fromFirestore` / `fromMap`, `toEntity()`, write-field helpers); models never leave the data layer.
 - `Subject` carries its `tasks` (list of `StudyTask`); `SubjectsRepositoryImpl` combines the subjects and tasks streams (`core/utils/combine_latest.dart`, no rxdart) and attaches each subject's tasks.
@@ -73,18 +72,21 @@ lib/
 ## Design system (Figma page "design system")
 Tokens live in `lib/core/theme/`. **Never hard-code colors, sizes or text styles in widgets.**
 - `app_colors.dart` — raw tokens: primary `#EC407A`, secondary `#F48FB1`, lightBlue `#81B7D3`, surface `#FFFFFF`, background `#FFF9FB`, dark `#141414`, gray `#78716C`, success `#81C784`, error `#E53935`. Dark mode (derived until Figma dark screenshots arrive): background `#141414`, surface `#1F1F1F`, surfaceHigh `#2A2A2A`, text `#F5F5F4`, secondary text `#A8A29E`; pinks/blue unchanged.
-- `app_palette.dart` — `ThemeExtension` for tokens Material has no slot for; read via `context.palette` (lightBlue, success, textSecondary, inputFill, cardOnPrimary).
+- `app_palette.dart` — `ThemeExtension` for tokens Material has no slot for; read via `context.palette` (lightBlue, success, textSecondary, inputFill = pink field fill, fieldFill = neutral field fill: `AppColors.fieldGray` `#E5E1E2` light / surfaceHigh dark, cardOnPrimary).
 - `app_text_styles.dart` — Inter via `google_fonts`. Mapping to `TextTheme`: headlineLarge = H1 32 Bold, headlineMedium = H2 24 SemiBold, titleLarge = H3 20 Medium, bodyLarge = Body 16, bodyMedium = Body Small 14, bodySmall = Caption 12, labelLarge = Button 16 Medium, labelMedium = Button 14 Medium.
 - `app_spacing.dart` — 4/8/12/16/24/32 (`xxs…xl`), screen padding 16, card gap 12, section 24, `gapXs…` SizedBoxes.
 - `app_radius.dart` — small 8, medium 12, large 20, pill 999 (+ `BorderRadius` constants).
+- `app_sizes.dart` — fixed component sizes measured from Figma (button 208×48, icons, Bruno sizes, wave heights, success card). `core/constants/app_assets.dart` — asset paths.
 - `app_theme.dart` — `AppTheme.light` / `AppTheme.dark`. Colors: read from `Theme.of(context).colorScheme` (primary, secondary, tertiary = lightBlue, surface, onSurface, error) or `context.palette`.
 
 ## Screens (Figma page "UI screens", light + dark each)
 Auth: Startup, Create account, Login, Verify email (idle → loading → success card; resend with 30 s cooldown; Verify = `reload()` then check `emailVerified`).
+- Routing (`core/router/`): `AppRoutes` (`/` splash, `/startup`, `/login`, `/register`, `/verify-email`, `/home`). The app-level `AuthCubit` (created in `app.dart`, statuses unknown / unauthenticated / unverified / authenticated) drives `refreshListenable`; the rules live in the pure, tested `authRedirect()`. Verified users may stay on `/verify-email` to see the success card; "Continue" calls `AuthCubit.refresh()` then goes home. Startup → login/register uses `push` (system back works); login ↔ register uses `pushReplacement`.
+- Auth screens: Login/Register forms use `LoginCubit` / `RegisterCubit` (`AuthFormState`), Verify uses `VerifyEmailCubit` (cooldown starts when "resend email" is tapped, not on page open). Verify's back arrow = log out. Firebase codes → friendly text in `features/auth/presentation/utils/auth_error_messages.dart` (wrong email/password share one message). Password min length `AppConstants.minPasswordLength` (6). Form validators in `auth_validators.dart`.
 Main (bottom nav, 4 icon tabs, active = pink with label): Home, Tasks (To Do / In Progress / Done tabs with badges), Subjects, Subject details, Add subject (name + stepper generating N inline-named task rows, one batch), Add task (name, subject dropdown, progress stepper; idle → loading → success with Bruno).
 Account: Profile, Settings (theme light/dark/system, notifications toggle + reminder time, log out).
 
-Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHeader`, `TaskCard`, `SubjectCard`, `StatusTabs`, `AppTextField`, `PrimaryButton` (loading + success), `ProgressStepper`, `WaveHeader`, `BrunoImage`, `AppBottomNav`.
+Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHeader`, `TaskCard`, `SubjectCard`, `StatusTabs`, `AppTextField`, `PrimaryButton` (loading + success), `ProgressStepper`, `WaveHeader`, `BrunoImage`, `AppBottomNav`. Also `app_snack_bar.dart` (`context.showAppSnackBar(msg, isError:)`). `AppTextField` has `neutral` (auth, gray) and `pink` (add subject/task) styles. Built so far: WaveHeader, BrunoImage, AppTextField, PrimaryButton.
 
 ## Design references
 - **Don't rely on the Figma MCP** (very low call limit). Screens are exported as PNGs to `design/light/<screen>.png` and `design/dark/<screen>.png`. Open the matching image before building a screen; if missing, ask.
@@ -110,7 +112,7 @@ Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHead
 ## Phases
 1. ✅ Project setup (Firebase, packages, structure, theme, temp check screen)
 2. ✅ Domain + data layers for auth, subjects, tasks (+ unit tests)
-3. Auth screens + `AuthCubit` + go_router redirects + friendly Firebase error messages
+3. ✅ Auth screens + `AuthCubit` + go_router redirects + friendly Firebase error messages
 4. Shared widgets + bottom navigation shell
 5. Subjects (page, details, add with N tasks batch, delete)
 6. Tasks (tabs page, add task states, +/− progress, delete)
@@ -121,10 +123,12 @@ Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHead
 
 ## Notes / open items
 - Root contains a pre-existing empty `mm.dart` and `.devcontainer/` from the user — left untouched.
+- `HomePage` is a TEMPORARY placeholder (greeting, `ThemeModeSelector`, log out) until Phase 7. `ThemeModeSelector` lives in `features/settings/presentation/widgets/` for reuse in Settings.
+- Bruno PNGs expected at `assets/images/bruno_reading.png` and `assets/images/bruno_happy.png`; until then `BrunoImage` draws a placeholder.
+- Phase 1's `lib/dev/` check screen was deleted in Phase 3.
 - `google_fonts` downloads Inter at runtime; consider bundling the font files in Phase 10 for offline use (asks no new package).
 - Android: `minSdk = max(flutter default, 24)`, core library desugaring enabled (needed by flutter_local_notifications).
 - Android build needs `compileSdk = 37` in `android/app/build.gradle.kts` and `android.suppressUnsupportedCompileSdk=37` in `android/gradle.properties` — keep both.
 - `.gitignore` includes `android/build/` and `android/.kotlin/` (generated; never commit).
 - Phase 1 verified on the user's phone (Samsung SM-S906E): Firebase check screen + theme switch work.
 - Delete subject = one batch (its tasks + the subject). Firestore batches cap at 500 writes, so a subject with 500+ tasks would fail; fine for this app.
-- Phase 2 has no cubits yet; each later phase adds the cubits for its screens (e.g. `AuthCubit` in Phase 3).

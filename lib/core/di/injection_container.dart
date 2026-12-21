@@ -13,6 +13,10 @@ import '../../features/auth/domain/usecases/logout.dart';
 import '../../features/auth/domain/usecases/register.dart';
 import '../../features/auth/domain/usecases/send_email_verification.dart';
 import '../../features/auth/domain/usecases/watch_auth_state.dart';
+import '../../features/auth/presentation/cubit/auth_cubit.dart';
+import '../../features/auth/presentation/cubit/login_cubit.dart';
+import '../../features/auth/presentation/cubit/register_cubit.dart';
+import '../../features/auth/presentation/cubit/verify_email_cubit.dart';
 import '../../features/settings/data/datasources/settings_local_data_source.dart';
 import '../../features/settings/data/repositories/settings_repository_impl.dart';
 import '../../features/settings/domain/repositories/settings_repository.dart';
@@ -89,7 +93,19 @@ void _initAuth() {
     ..registerLazySingleton(() => Login(sl()))
     ..registerLazySingleton(() => Logout(sl()))
     ..registerLazySingleton(() => SendEmailVerification(sl()))
-    ..registerLazySingleton(() => CheckEmailVerified(sl()));
+    ..registerLazySingleton(() => CheckEmailVerified(sl()))
+    // Cubits
+    ..registerFactory(
+      () => AuthCubit(watchAuthState: sl(), getCurrentUser: sl(), logout: sl()),
+    )
+    ..registerFactory(() => LoginCubit(sl()))
+    ..registerFactory(() => RegisterCubit(sl()))
+    ..registerFactory(
+      () => VerifyEmailCubit(
+        checkEmailVerified: sl(),
+        sendEmailVerification: sl(),
+      ),
+    );
 }
 
 void _initTasks() {

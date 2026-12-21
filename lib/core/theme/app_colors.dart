@@ -15,6 +15,9 @@ abstract final class AppColors {
   static const Color dark = Color(0xFF141414);
   static const Color gray = Color(0xFF78716C);
 
+  /// Neutral text-field fill on the auth screens (sampled from Figma).
+  static const Color fieldGray = Color(0xFFE5E1E2);
+
   // Feedback
   static const Color success = Color(0xFF81C784);
   static const Color error = Color(0xFFE53935);
