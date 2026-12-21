@@ -104,7 +104,8 @@ Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHead
 - User is a UI/UX designer + Flutter dev, newer to Firebase/data layer: explain new concepts (streams, batch writes, rules, redirects) in 2–3 lines.
 - Ambiguous + hard to undo → ask one clear question.
 - Environment: Windows, PowerShell, VS Code. Give PowerShell commands. Tests on Android emulator/phone; iOS configured but not buildable — skip iOS-only issues.
-- Git: commit at end of each phase (and sensible points within), conventional messages like `feat(auth): login and register screens`. **Never push** unless asked. Never commit keystores, `key.properties`, `.env`.
+- Git: **one branch per phase**. At the start of a phase: `git switch main`, `git pull`, then `git switch -c phase-<n>-<topic>` (e.g. `phase-3-auth`). Commit only on that branch — **never commit directly to `main`**. Commit at the end of the phase (and sensible points within), conventional messages like `feat(auth): login and register screens`. Never commit keystores, `key.properties`, `.env`.
+- At the end of a phase (finish-phase skill): `git push -u origin <branch>` (only the phase branch; never push `main`, never force-push), then give the user a short PR title + description **in English** to paste on GitHub. **Never merge** — the user merges the PR.
 
 ## Phases
 1. ✅ Project setup (Firebase, packages, structure, theme, temp check screen)
