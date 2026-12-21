@@ -32,6 +32,18 @@ final class CacheFailure extends Failure {
   const CacheFailure(super.message);
 }
 
+/// Invalid input rejected by a use case before reaching the repository.
+/// [message] is one of the codes below; the UI maps it to a friendly string.
+final class ValidationFailure extends Failure {
+  const ValidationFailure(super.message);
+
+  static const String emptySubjectName = 'empty-subject-name';
+  static const String emptyTaskTitle = 'empty-task-title';
+  static const String emptySubjectId = 'empty-subject-id';
+  static const String emptyEmail = 'empty-email';
+  static const String emptyPassword = 'empty-password';
+}
+
 /// Local notification scheduling errors.
 final class NotificationFailure extends Failure {
   const NotificationFailure(super.message);

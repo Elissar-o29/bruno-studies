@@ -12,6 +12,9 @@ class ServerException implements Exception {
 class AuthException implements Exception {
   const AuthException({required this.code, this.message = 'Auth error'});
 
+  /// Thrown when a user-scoped Firestore call runs with nobody signed in.
+  static const String notSignedInCode = 'not-signed-in';
+
   final String code;
   final String message;
 

@@ -36,6 +36,10 @@ users/{uid}/tasks/{taskId}           { subjectId, title, progress (0–100 int),
 - Task progress: int 0–100, + / − buttons step by `AppConstants.progressStep` (10).
 - **Task status is derived, never stored**: 0 → To Do, 1–99 → In Progress, 100 → Done.
 - **Subject progress** = average of its tasks' progress (0% if no tasks). Subject "completed" = has tasks and all are Done.
+- Subject progress is the **rounded** average (int). Header stats come from `StudyStats.fromSubjects(subjects)` (subjects domain).
+- New users get `displayName` = email part before `@` (sign-up has no name field; editable later in Profile).
+- Add subject: names are trimmed and **blank task rows are skipped**; new tasks start at progress 0.
+- While a server timestamp is still pending, models read `createdAt`/`updatedAt` as `DateTime.now()`.
 - Header stats: "completed tasks — X tasks from Y" (Done / total); "completed Subjects — X subjects from Y".
 - Deleting a subject deletes its tasks in the **same batch write**. Add subject + its N tasks = one batch.
 - Security rules: a user can only read/write `users/{their uid}/**`.
@@ -54,13 +58,17 @@ lib/
   features: auth, subjects, tasks, home (presentation only), profile, settings
   dev/            temporary Phase 1 check screen — delete in Phase 3
 ```
-- **Entities** hold business logic (`Task.status`, `Subject.progress`). **Models** map Firestore ⇄ entities (`fromFirestore` / `toFirestore`).
+- **Entities** hold business logic (`StudyTask.status`, `Subject.progress`). The task entity is **`StudyTask`** (`study_task.dart`) because fpdart already exports a `Task` class. **Models** map Firestore ⇄ entities (`fromFirestore` / `fromMap`, `toEntity()`, write-field helpers); models never leave the data layer.
+- `Subject` carries its `tasks` (list of `StudyTask`); `SubjectsRepositoryImpl` combines the subjects and tasks streams (`core/utils/combine_latest.dart`, no rxdart) and attaches each subject's tasks.
 - Repository interfaces in domain; implementations in data return `Either<Failure, T>` / `Stream<Either<Failure, T>>`. Data sources throw exceptions (`core/error/exceptions.dart`); repositories convert them to `Failure`s (`core/error/failures.dart`).
+- Error helpers: data sources wrap Firebase calls in `firebaseCall` / `firebaseStream` (`core/error/firebase_error_mapper.dart`) → `AuthException` (keeps Firebase `code`) / `ServerException`; repositories use `guardFuture` / `guardStream` (`core/error/error_handler.dart`) → `Failure`. Invalid input → `ValidationFailure(code)` from the use case; the UI maps codes / `AuthFailure.code` to strings in `app_strings.dart`.
+- `core/services/user_scope.dart` (`UserScope`) gives data sources `users/{uid}` refs; throws `AuthException(notSignedInCode)` when signed out.
+- Auth state stream uses `userChanges()` so a `reload()` that verifies the email also emits (router refresh).
 - **One use case per action**, single `call()` (`UseCase` / `StreamUseCase` + `NoParams` in `core/usecase/usecase.dart`).
 - **Cubits depend on use cases only** — never repositories or data sources. No business logic in widgets or cubits.
 - DI in `core/di/injection_container.dart`: external SDKs, data sources, repositories, use cases → lazy singletons; cubits → factories.
 - `ThemeCubit` lives in `core/theme/` and uses the settings use cases (`GetThemeMode`, `SaveThemeMode`); `AppThemeMode` is the pure-Dart domain enum.
-- Tests: unit tests for entities and use cases, mocking repositories with `mocktail`. Mirror `lib/` paths under `test/`.
+- Tests: unit tests for entities, use cases, models (`fromMap`) and repository impls (mocking data sources), with `mocktail`. Data source impls talk to Firebase and aren't unit-tested (no fake Firebase packages). Shared fixtures in `test/helpers/fixtures.dart`. Mirror `lib/` paths under `test/`.
 
 ## Design system (Figma page "design system")
 Tokens live in `lib/core/theme/`. **Never hard-code colors, sizes or text styles in widgets.**
@@ -100,7 +108,7 @@ Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHead
 
 ## Phases
 1. ✅ Project setup (Firebase, packages, structure, theme, temp check screen)
-2. Domain + data layers for auth, subjects, tasks (+ unit tests)
+2. ✅ Domain + data layers for auth, subjects, tasks (+ unit tests)
 3. Auth screens + `AuthCubit` + go_router redirects + friendly Firebase error messages
 4. Shared widgets + bottom navigation shell
 5. Subjects (page, details, add with N tasks batch, delete)
@@ -117,3 +125,5 @@ Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHead
 - Android build needs `compileSdk = 37` in `android/app/build.gradle.kts` and `android.suppressUnsupportedCompileSdk=37` in `android/gradle.properties` — keep both.
 - `.gitignore` includes `android/build/` and `android/.kotlin/` (generated; never commit).
 - Phase 1 verified on the user's phone (Samsung SM-S906E): Firebase check screen + theme switch work.
+- Delete subject = one batch (its tasks + the subject). Firestore batches cap at 500 writes, so a subject with 500+ tasks would fail; fine for this app.
+- Phase 2 has no cubits yet; each later phase adds the cubits for its screens (e.g. `AuthCubit` in Phase 3).
