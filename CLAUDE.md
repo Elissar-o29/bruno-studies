@@ -114,3 +114,6 @@ Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHead
 - Root contains a pre-existing empty `mm.dart` and `.devcontainer/` from the user — left untouched.
 - `google_fonts` downloads Inter at runtime; consider bundling the font files in Phase 10 for offline use (asks no new package).
 - Android: `minSdk = max(flutter default, 24)`, core library desugaring enabled (needed by flutter_local_notifications).
+- Android build needs `compileSdk = 37` in `android/app/build.gradle.kts` and `android.suppressUnsupportedCompileSdk=37` in `android/gradle.properties` — keep both.
+- `.gitignore` includes `android/build/` and `android/.kotlin/` (generated; never commit).
+- Phase 1 verified on the user's phone (Samsung SM-S906E): Firebase check screen + theme switch work.
