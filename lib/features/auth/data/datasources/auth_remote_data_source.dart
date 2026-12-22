@@ -35,10 +35,10 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   /// `emailVerified` also emits — the router needs that.
   @override
   Stream<UserModel?> watchAuthState() => firebaseStream(
-        () => _auth.userChanges().map(
-              (user) => user == null ? null : UserModel.fromFirebaseUser(user),
-            ),
-      );
+    () => _auth.userChanges().map(
+      (user) => user == null ? null : UserModel.fromFirebaseUser(user),
+    ),
+  );
 
   @override
   UserModel? get currentUser {
@@ -50,24 +50,23 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<UserModel> register({
     required String email,
     required String password,
-  }) =>
-      firebaseCall(() async {
-        final credential = await _auth.createUserWithEmailAndPassword(
-          email: email,
-          password: password,
-        );
-        final user = _requireUser(credential.user);
-        final model = UserModel(
-          uid: user.uid,
-          email: user.email ?? email,
-          displayName: AppUser.defaultDisplayNameFor(email),
-          emailVerified: false,
-        );
-        await user.updateDisplayName(model.displayName);
-        await _scope.userDoc.set(model.toFirestore(), SetOptions(merge: true));
-        await user.sendEmailVerification();
-        return model;
-      });
+  }) => firebaseCall(() async {
+    final credential = await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+    final user = _requireUser(credential.user);
+    final model = UserModel(
+      uid: user.uid,
+      email: user.email ?? email,
+      displayName: AppUser.defaultDisplayNameFor(email),
+      emailVerified: false,
+    );
+    await user.updateDisplayName(model.displayName);
+    await _scope.userDoc.set(model.toFirestore(), SetOptions(merge: true));
+    await user.sendEmailVerification();
+    return model;
+  });
 
   @override
   Future<UserModel> login({required String email, required String password}) =>
@@ -84,14 +83,14 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<void> sendEmailVerification() => firebaseCall(
-        () => _requireUser(_auth.currentUser).sendEmailVerification(),
-      );
+    () => _requireUser(_auth.currentUser).sendEmailVerification(),
+  );
 
   @override
   Future<bool> checkEmailVerified() => firebaseCall(() async {
-        await _requireUser(_auth.currentUser).reload();
-        return _auth.currentUser?.emailVerified ?? false;
-      });
+    await _requireUser(_auth.currentUser).reload();
+    return _auth.currentUser?.emailVerified ?? false;
+  });
 
   static User _requireUser(User? user) =>
       user ??

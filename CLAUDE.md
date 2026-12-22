@@ -7,7 +7,7 @@ Study planner Flutter app: organize **subjects** and **tasks**, track progress f
 - Add subjects, add tasks to subjects, view progress, view details of every subject and task.
 - **Every task belongs to exactly one subject** — `subjectId` is required, never null.
 - Light + dark mode (both designed in Figma).
-- Mascot **Bruno**: bear with glasses reading a book. Appears on startup, auth screens, home header, "task added" success screen. Also a Rive file (`Bruno bear`) with moods: idle, studying, thinking, worried, happy, sad, cover eyes. Use placeholders until the user provides the `.riv` and PNGs; **ask before wiring moods** (Phase 9).
+- Mascot **Bruno**: bear with glasses reading a book. **Bruno = Rive only** (`assets/rive/bruno.riv`, artboard `Artboard 1`, state machine `State Machine 1`) — **no PNGs**. Shown by `BrunoImage(size:, mood:, reaction:)`; a static placeholder appears if the file fails to load, so screens never crash. See "Bruno (Rive)" below.
 
 ## Fixed tech decisions (ask the user before changing any)
 - Frontend only. **Firebase is the only server piece.** No custom backend, **no Dio / HTTP client**.
@@ -86,11 +86,34 @@ Auth: Startup, Create account, Login, Verify email (idle → loading → success
 Main (bottom nav, 4 icon tabs, active = pink with label): Home, Tasks (To Do / In Progress / Done tabs with badges), Subjects, Subject details, Add subject (name + stepper generating N inline-named task rows, one batch), Add task (name, subject dropdown, progress stepper; idle → loading → success with Bruno).
 Account: Profile, Settings (theme light/dark/system, notifications toggle + reminder time, log out).
 
-Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHeader`, `TaskCard`, `SubjectCard`, `StatusTabs`, `AppTextField`, `PrimaryButton` (loading + success), `ProgressStepper`, `WaveHeader`, `BrunoImage`, `AppBottomNav`. Also `app_snack_bar.dart` (`context.showAppSnackBar(msg, isError:)`). `AppTextField` has `neutral` (auth, gray) and `pink` (add subject/task) styles. Built so far: WaveHeader, BrunoImage, AppTextField, PrimaryButton.
+Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHeader`, `TaskCard`, `SubjectCard`, `StatusTabs`, `AppTextField`, `PrimaryButton` (loading + success), `ProgressStepper`, `WaveHeader`, `BrunoImage`, `AppBottomNav`. Also `app_snack_bar.dart` (`context.showAppSnackBar(msg, isError:)`). `AppTextField` has `neutral` (auth, gray) and `pink` (add subject/task) styles. Built so far: WaveHeader, BrunoImage (Rive), AppTextField (password fields have a show/hide eye in `palette.textSecondary` and report `PasswordFieldState`), PrimaryButton. Non-widget Bruno logic lives in `lib/shared/bruno/` (`bruno_mood.dart`, `bruno_rig.dart`, `password_privacy.dart`).
 
 ## Design references
 - **Don't rely on the Figma MCP** (very low call limit). Screens are exported as PNGs to `design/light/<screen>.png` and `design/dark/<screen>.png`. Open the matching image before building a screen; if missing, ask.
-- Assets: `assets/images/` (Bruno PNGs, collage header), `assets/rive/`. **Never delete or overwrite files in `design/` or `assets/`.**
+- Assets: `assets/images/` (collage header), `assets/rive/`. **Never delete or overwrite files in `design/` or `assets/`.**
+
+## Bruno (Rive)
+Inputs of `State Machine 1` (inspected with the runtime and measured with `onStateChanged`; constants in `BrunoRiveSpec`):
+| BrunoMood | Input | Behaviour |
+|---|---|---|
+| idle | `mood = 0` | idle |
+| studying | `mood = 1` | studying |
+| thinking | `mood = 2` | thinking |
+| worried | `mood = 3` | worried |
+| coverEyes | `mood = 0`, then `isPassword = true` | covers eyes; `false` → idle |
+| happy | `mood = 0`, then fire `success` | plays **once**, returns to idle by itself — never re-fire |
+| sad | `mood = 0`, then fire `fail` | plays **once**, returns to idle by itself — never re-fire |
+- Safety rules (in `BrunoRig`, unit-tested): set `mood = 0` before `isPassword = true` (cover eyes is ignored unless idle) and before firing `success` / `fail` (otherwise it returns to the old mood). `mood` values 4–8 do nothing.
+- Lasting mood → `mood:`; one-off happy/sad → change `mood:` to happy/sad, or pass a new `BrunoReaction.next(...)` as `reaction:` to replay (e.g. every failed sign-in).
+- Cover eyes rule lives in ONE place: `PasswordFieldState.coversEyes = focused && obscured`. `BrunoEyes` combines several password fields (keyed per field, so focus-event order doesn't matter). Tapping the eye to show → idle; hide again while focused → covers; losing focus → idle.
+- Rive marks state machine inputs deprecated (Data Binding); `bruno.riv`'s view model has 0 properties, so inputs are used, with `ignore_for_file: deprecated_member_use` in `bruno_image.dart`. Rive 0.14 API: `FileLoader.fromAsset(..., riveFactory: Factory.rive)` + `RiveWidgetBuilder` + `RiveWidget`. Import `package:rive/rive.dart` **with a prefix** (`as rive`) — its `Factory`, `File`, `Key` clash with Flutter/dart:io.
+- Wired now: startup / login / create account → idle (+ cover eyes on password focus), sign-in / sign-up failure → sad (once), verify email → thinking, verify success → happy (once). Splash + Home placeholder → idle.
+- **Plan for later phases (not wired yet; ask before adding other uses):**
+  - studying → Add task / Add subject screens
+  - thinking → any loading state
+  - happy (success) → a task reaches 100%, a task or subject is added
+  - sad (fail) → save / delete errors
+  - worried → Home / Subjects when overall progress is low (**threshold to be decided with the user**)
 - When the design doesn't cover a state (empty, error), propose a design that fits the system and tell the user.
 
 ## Code rules
@@ -118,13 +141,13 @@ Shared widgets (one per file in `lib/shared/widgets/`): `ProgressRing`, `AppHead
 6. Tasks (tabs page, add task states, +/− progress, delete)
 7. Home
 8. Profile + Settings + local notifications
-9. Bruno Rive moods (ask mapping first)
+9. Bruno moods on the remaining screens per the plan in "Bruno (Rive)" (auth screens already wired in Phase 3; worried threshold to decide with the user)
 10. Polish: dark pass, empty states, skeletons, analyze clean, release APK, README
 
 ## Notes / open items
 - Root contains a pre-existing empty `mm.dart` and `.devcontainer/` from the user — left untouched.
 - `HomePage` is a TEMPORARY placeholder (greeting, `ThemeModeSelector`, log out) until Phase 7. `ThemeModeSelector` lives in `features/settings/presentation/widgets/` for reuse in Settings.
-- Bruno PNGs expected at `assets/images/bruno_reading.png` and `assets/images/bruno_happy.png`; until then `BrunoImage` draws a placeholder.
+- Testing Rive on Windows (`flutter test`): run `dart run rive_native:setup --verbose --clean --platform windows`; the test loader wants the *debug* DLL, which needs Visual Studio's debug C++ runtime (not installed here), so copy `build\rive_native\native\build\windows\bin\lib\release\rive_native.dll` over the `debug` one. Load the .riv in tests with `File.decode(bytes)` (assets aren't bundled for plain tests). App unit tests don't need this (they use a fake `BrunoInputs`).
 - Phase 1's `lib/dev/` check screen was deleted in Phase 3.
 - `google_fonts` downloads Inter at runtime; consider bundling the font files in Phase 10 for offline use (asks no new package).
 - Android: `minSdk = max(flutter default, 24)`, core library desugaring enabled (needed by flutter_local_notifications).

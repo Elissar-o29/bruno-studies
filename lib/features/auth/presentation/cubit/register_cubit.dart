@@ -16,15 +16,18 @@ class RegisterCubit extends Cubit<AuthFormState> {
   Future<void> submit({required String email, required String password}) async {
     if (state.isLoading) return;
     emit(const AuthFormState(status: AuthFormStatus.loading));
-    final result =
-        await _register(CredentialsParams(email: email, password: password));
+    final result = await _register(
+      CredentialsParams(email: email, password: password),
+    );
     if (isClosed) return;
-    emit(result.match(
-      (failure) => AuthFormState(
-        status: AuthFormStatus.failure,
-        errorMessage: authErrorMessage(failure),
+    emit(
+      result.match(
+        (failure) => AuthFormState(
+          status: AuthFormStatus.failure,
+          errorMessage: authErrorMessage(failure),
+        ),
+        (_) => const AuthFormState(status: AuthFormStatus.success),
       ),
-      (_) => const AuthFormState(status: AuthFormStatus.success),
-    ));
+    );
   }
 }

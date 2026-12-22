@@ -14,7 +14,7 @@ class Login implements UseCase<AppUser, CredentialsParams> {
   @override
   Future<Either<Failure, AppUser>> call(CredentialsParams params) =>
       params.validated().match(
-            (failure) async => Left(failure),
-            (c) => _repository.login(email: c.email, password: c.password),
-          );
+        (failure) async => Left(failure),
+        (c) => _repository.login(email: c.email, password: c.password),
+      );
 }

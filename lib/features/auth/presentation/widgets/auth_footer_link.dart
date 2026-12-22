@@ -26,12 +26,17 @@ class AuthFooterLink extends StatelessWidget {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text(question, style: base?.copyWith(color: context.palette.textSecondary)),
+        Text(
+          question,
+          style: base?.copyWith(color: context.palette.textSecondary),
+        ),
         Semantics(
           button: onTap != null,
           child: InkWell(
             onTap: onTap,
-            borderRadius: const BorderRadius.all(Radius.circular(AppSpacing.xs)),
+            borderRadius: const BorderRadius.all(
+              Radius.circular(AppSpacing.xs),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.xxs,

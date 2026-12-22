@@ -35,20 +35,44 @@ class VerifySuccessCard extends StatelessWidget {
               height: circle * 1.45,
               child: Stack(
                 children: [
-                  _bubble(onPink, size: circle, top: 0, left: circle * 0.15,
-                      border: true,
-                      child: Icon(Icons.check_rounded,
-                          color: onPink, size: circle * 0.6)),
-                  _bubble(onPink, size: circle * 0.45, top: circle * 0.6, left: 0),
-                  _bubble(onPink, size: circle * 0.25, top: circle * 0.8, left: circle * 0.9),
-                  _bubble(onPink, size: circle * 0.15, top: circle * 1.25, left: circle * 0.5),
+                  _bubble(
+                    onPink,
+                    size: circle,
+                    top: 0,
+                    left: circle * 0.15,
+                    border: true,
+                    child: Icon(
+                      Icons.check_rounded,
+                      color: onPink,
+                      size: circle * 0.6,
+                    ),
+                  ),
+                  _bubble(
+                    onPink,
+                    size: circle * 0.45,
+                    top: circle * 0.6,
+                    left: 0,
+                  ),
+                  _bubble(
+                    onPink,
+                    size: circle * 0.25,
+                    top: circle * 0.8,
+                    left: circle * 0.9,
+                  ),
+                  _bubble(
+                    onPink,
+                    size: circle * 0.15,
+                    top: circle * 1.25,
+                    left: circle * 0.5,
+                  ),
                 ],
               ),
             ),
             AppSpacing.gapMd,
             Text(
               AppStrings.verifySuccess,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: onPink),
+              style: Theme.of(context).textTheme.bodyLarge
+                  ?.copyWith(color: onPink),
             ),
           ],
         ),
@@ -63,21 +87,18 @@ class VerifySuccessCard extends StatelessWidget {
     required double left,
     bool border = false,
     Widget? child,
-  }) =>
-      Positioned(
-        top: top,
-        left: left,
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withValues(alpha: 0.2),
-            border: border
-                ? Border.all(color: color.withValues(alpha: 0.6))
-                : null,
-          ),
-          child: child,
-        ),
-      );
+  }) => Positioned(
+    top: top,
+    left: left,
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: 0.2),
+        border: border ? Border.all(color: color.withValues(alpha: 0.6)) : null,
+      ),
+      child: child,
+    ),
+  );
 }

@@ -12,9 +12,8 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remote;
 
   @override
-  Stream<Either<Failure, AppUser?>> watchAuthState() => guardStream(
-        _remote.watchAuthState().map((model) => model?.toEntity()),
-      );
+  Stream<Either<Failure, AppUser?>> watchAuthState() =>
+      guardStream(_remote.watchAuthState().map((model) => model?.toEntity()));
 
   @override
   Either<Failure, AppUser?> getCurrentUser() {
@@ -29,24 +28,25 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, AppUser>> register({
     required String email,
     required String password,
-  }) =>
-      guardFuture(() async =>
-          (await _remote.register(email: email, password: password))
-              .toEntity());
+  }) => guardFuture(
+    () async =>
+        (await _remote.register(email: email, password: password)).toEntity(),
+  );
 
   @override
   Future<Either<Failure, AppUser>> login({
     required String email,
     required String password,
-  }) =>
-      guardFuture(() async =>
-          (await _remote.login(email: email, password: password)).toEntity());
+  }) => guardFuture(
+    () async =>
+        (await _remote.login(email: email, password: password)).toEntity(),
+  );
 
   @override
   Future<Either<Failure, Unit>> logout() => guardFuture(() async {
-        await _remote.logout();
-        return unit;
-      });
+    await _remote.logout();
+    return unit;
+  });
 
   @override
   Future<Either<Failure, Unit>> sendEmailVerification() =>

@@ -27,7 +27,7 @@ class HomePage extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               children: [
-                const BrunoImage(size: AppSizes.brunoAuth, mood: BrunoMood.happy),
+                const BrunoImage(size: AppSizes.brunoAuth),
                 AppSpacing.gapLg,
                 Text(AppStrings.hiUser(name), style: textTheme.headlineMedium),
                 AppSpacing.gapXs,

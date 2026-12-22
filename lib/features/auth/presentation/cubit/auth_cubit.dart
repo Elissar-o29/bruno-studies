@@ -37,10 +37,12 @@ class AuthCubit extends Cubit<AuthState> {
 
   void _onUser(Either<Failure, AppUser?> result) {
     if (isClosed) return;
-    emit(result.match(
-      (_) => const AuthState.unauthenticated(),
-      AuthState.fromUser,
-    ));
+    emit(
+      result.match(
+        (_) => const AuthState.unauthenticated(),
+        AuthState.fromUser,
+      ),
+    );
   }
 
   @override

@@ -26,7 +26,9 @@ class StartupPage extends StatelessWidget {
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.only(bottom: AppSizes.startupWaveDepth),
+                padding: const EdgeInsets.only(
+                  bottom: AppSizes.startupWaveDepth,
+                ),
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

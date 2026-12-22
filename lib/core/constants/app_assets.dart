@@ -1,6 +1,5 @@
-/// Asset paths. The Bruno PNGs are added by the designer; until a file
-/// exists, `BrunoImage` shows a placeholder.
+/// Asset paths.
 abstract final class AppAssets {
-  static const String brunoReading = 'assets/images/bruno_reading.png';
-  static const String brunoHappy = 'assets/images/bruno_happy.png';
+  /// Bruno is Rive only (Artboard 1 / State Machine 1) — no PNGs.
+  static const String brunoRive = 'assets/rive/bruno.riv';
 }

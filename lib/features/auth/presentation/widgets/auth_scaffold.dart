@@ -17,7 +17,8 @@ class AuthScaffold extends StatelessWidget {
     required this.subtitle,
     required this.children,
     required this.onBack,
-    this.brunoMood = BrunoMood.reading,
+    this.brunoMood = BrunoMood.idle,
+    this.brunoReaction,
   });
 
   final String title;
@@ -25,6 +26,7 @@ class AuthScaffold extends StatelessWidget {
   final List<Widget> children;
   final VoidCallback onBack;
   final BrunoMood brunoMood;
+  final BrunoReaction? brunoReaction;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +61,9 @@ class AuthScaffold extends StatelessWidget {
                 ),
                 AppSpacing.gapLg,
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -79,7 +83,11 @@ class AuthScaffold extends StatelessWidget {
                 const Spacer(),
                 AppSpacing.gapLg,
                 Center(
-                  child: BrunoImage(size: AppSizes.brunoAuth, mood: brunoMood),
+                  child: BrunoImage(
+                    size: AppSizes.brunoAuth,
+                    mood: brunoMood,
+                    reaction: brunoReaction,
+                  ),
                 ),
                 const SafeArea(top: false, child: AppSpacing.gapMd),
               ],

@@ -27,13 +27,12 @@ class VerifyEmailState extends Equatable {
     int? resendCooldown,
     String? message,
     bool isError = false,
-  }) =>
-      VerifyEmailState(
-        status: status ?? this.status,
-        resendCooldown: resendCooldown ?? this.resendCooldown,
-        message: message,
-        isError: isError,
-      );
+  }) => VerifyEmailState(
+    status: status ?? this.status,
+    resendCooldown: resendCooldown ?? this.resendCooldown,
+    message: message,
+    isError: isError,
+  );
 
   @override
   List<Object?> get props => [status, resendCooldown, message, isError];

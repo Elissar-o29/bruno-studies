@@ -33,15 +33,15 @@ class UserModel {
 
   /// Fields of the profile document written once at sign-up.
   JsonMap toFirestore() => {
-        'email': email,
-        'displayName': displayName,
-        'createdAt': FieldValue.serverTimestamp(),
-      };
+    'email': email,
+    'displayName': displayName,
+    'createdAt': FieldValue.serverTimestamp(),
+  };
 
   AppUser toEntity() => AppUser(
-        uid: uid,
-        email: email,
-        displayName: displayName,
-        emailVerified: emailVerified,
-      );
+    uid: uid,
+    email: email,
+    displayName: displayName,
+    emailVerified: emailVerified,
+  );
 }

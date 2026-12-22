@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../bruno/password_privacy.dart';
 
 enum AppTextFieldStyle {
   /// Gray (light) / dark-gray (dark) fill — auth screens.
@@ -14,7 +15,9 @@ enum AppTextFieldStyle {
   pink,
 }
 
-/// Label above a pill-shaped filled field. Password fields get a show/hide eye.
+/// Label above a pill-shaped filled field. Password fields get a show/hide
+/// eye button and report [PasswordFieldState] changes (focus + hidden) so the
+/// page can make Bruno cover his eyes.
 class AppTextField extends StatefulWidget {
   const AppTextField({
     super.key,
@@ -28,6 +31,7 @@ class AppTextField extends StatefulWidget {
     this.validator,
     this.onSubmitted,
     this.enabled = true,
+    this.onPasswordStateChanged,
   });
 
   final String label;
@@ -41,12 +45,42 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final bool enabled;
 
+  /// Password fields only: called when focus or show/hide changes.
+  final ValueChanged<PasswordFieldState>? onPasswordStateChanged;
+
   @override
   State<AppTextField> createState() => _AppTextFieldState();
 }
 
 class _AppTextFieldState extends State<AppTextField> {
   late bool _obscured = widget.isPassword;
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_report);
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_report)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _report() {
+    if (!widget.isPassword) return;
+    widget.onPasswordStateChanged?.call(
+      PasswordFieldState(focused: _focusNode.hasFocus, obscured: _obscured),
+    );
+  }
+
+  void _toggleObscured() {
+    setState(() => _obscured = !_obscured);
+    _report();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +104,7 @@ class _AppTextFieldState extends State<AppTextField> {
         AppSpacing.gapXxs,
         TextFormField(
           controller: widget.controller,
+          focusNode: _focusNode,
           enabled: widget.enabled,
           obscureText: _obscured,
           keyboardType: widget.keyboardType,
@@ -91,7 +126,9 @@ class _AppTextFieldState extends State<AppTextField> {
             focusedBorder: _border(theme.colorScheme.primary),
             errorBorder: _border(theme.colorScheme.error),
             focusedErrorBorder: _border(theme.colorScheme.error),
-            suffixIcon: widget.isPassword ? _eyeButton(textColor) : null,
+            suffixIcon: widget.isPassword
+                ? _eyeButton(palette.textSecondary)
+                : null,
           ),
         ),
       ],
@@ -99,19 +136,18 @@ class _AppTextFieldState extends State<AppTextField> {
   }
 
   Widget _eyeButton(Color color) => IconButton(
-        tooltip:
-            _obscured ? AppStrings.showPassword : AppStrings.hidePassword,
-        icon: Icon(
-          _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-          color: color.withValues(alpha: 0.6),
-        ),
-        onPressed: () => setState(() => _obscured = !_obscured),
-      );
+    tooltip: _obscured ? AppStrings.showPassword : AppStrings.hidePassword,
+    icon: Icon(
+      _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+      color: color,
+    ),
+    onPressed: _toggleObscured,
+  );
 
   static OutlineInputBorder _border([Color? color]) => OutlineInputBorder(
-        borderRadius: AppRadius.pillAll,
-        borderSide: color == null
-            ? BorderSide.none
-            : BorderSide(color: color, width: 1.5),
-      );
+    borderRadius: AppRadius.pillAll,
+    borderSide: color == null
+        ? BorderSide.none
+        : BorderSide(color: color, width: 1.5),
+  );
 }

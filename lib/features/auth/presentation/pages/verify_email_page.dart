@@ -42,18 +42,17 @@ class VerifyEmailPage extends StatelessWidget {
           title: AppStrings.verifyTitle,
           subtitle: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(AppStrings.verifySentTo),
-              Text(email),
-            ],
+            children: [const Text(AppStrings.verifySentTo), Text(email)],
           ),
-          brunoMood: verified ? BrunoMood.happy : BrunoMood.reading,
+          brunoMood: verified ? BrunoMood.happy : BrunoMood.thinking,
           onBack: () => context.read<AuthCubit>().logout(),
           children: verified
               ? [
                   const Center(child: VerifySuccessCard()),
                   AppSpacing.gapLg,
-                  Center(child: _ContinueButton(onTap: () => _continue(context))),
+                  Center(
+                    child: _ContinueButton(onTap: () => _continue(context)),
+                  ),
                 ]
               : [
                   AppSpacing.gapXl,
