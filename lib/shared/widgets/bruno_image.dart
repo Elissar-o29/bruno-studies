@@ -32,18 +32,33 @@ class BrunoImage extends StatefulWidget {
 class _BrunoImageState extends State<BrunoImage> {
   rive.FileLoader? _loader;
   BrunoRig? _rig;
+  bool _failed = false;
 
   @override
   void initState() {
     super.initState();
+    _load();
+  }
+
+  /// Loads the file ourselves so any failure (missing asset, bad file, native
+  /// library unavailable) just means "show the placeholder" — nothing thrown.
+  Future<void> _load() async {
     try {
-      _loader = rive.FileLoader.fromAsset(
+      final factory = rive.Factory.rive;
+      final file = await rive.File.asset(
         AppAssets.brunoRive,
-        riveFactory: rive.Factory.rive,
+        riveFactory: factory,
+      );
+      if (file == null) throw StateError('bruno.riv could not be decoded');
+      if (!mounted) {
+        file.dispose();
+        return;
+      }
+      setState(
+        () => _loader = rive.FileLoader.fromFile(file, riveFactory: factory),
       );
     } catch (_) {
-      // Native Rive library unavailable: keep the placeholder.
-      _loader = null;
+      if (mounted) setState(() => _failed = true);
     }
   }
 
@@ -76,8 +91,10 @@ class _BrunoImageState extends State<BrunoImage> {
       image: true,
       child: SizedBox.square(
         dimension: widget.size,
-        child: loader == null
+        child: _failed
             ? const _Placeholder()
+            : loader == null
+            ? const SizedBox.shrink() // loading
             : rive.RiveWidgetBuilder(
                 fileLoader: loader,
                 artboardSelector: const rive.ArtboardNamed(

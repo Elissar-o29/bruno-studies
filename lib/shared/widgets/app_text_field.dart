@@ -32,6 +32,9 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.enabled = true,
     this.onPasswordStateChanged,
+    this.errorText,
+    this.onChanged,
+    this.onLeave,
   });
 
   final String label;
@@ -48,6 +51,13 @@ class AppTextField extends StatefulWidget {
   /// Password fields only: called when focus or show/hide changes.
   final ValueChanged<PasswordFieldState>? onPasswordStateChanged;
 
+  /// Error shown under the field (live validation). `null` = no error.
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
+
+  /// Called when the field loses focus.
+  final VoidCallback? onLeave;
+
   @override
   State<AppTextField> createState() => _AppTextFieldState();
 }
@@ -59,15 +69,20 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   void initState() {
     super.initState();
-    _focusNode.addListener(_report);
+    _focusNode.addListener(_onFocusChange);
   }
 
   @override
   void dispose() {
     _focusNode
-      ..removeListener(_report)
+      ..removeListener(_onFocusChange)
       ..dispose();
     super.dispose();
+  }
+
+  void _onFocusChange() {
+    if (!_focusNode.hasFocus) widget.onLeave?.call();
+    _report();
   }
 
   void _report() {
@@ -112,10 +127,13 @@ class _AppTextFieldState extends State<AppTextField> {
           autofillHints: widget.autofillHints,
           validator: widget.validator,
           onFieldSubmitted: widget.onSubmitted,
+          onChanged: widget.onChanged,
           style: theme.textTheme.bodyLarge?.copyWith(color: textColor),
           cursorColor: theme.colorScheme.primary,
           decoration: InputDecoration(
             fillColor: fill,
+            errorText: widget.errorText,
+            errorMaxLines: 2,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,
               vertical: AppSpacing.md,

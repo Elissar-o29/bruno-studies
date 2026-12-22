@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_sizes.dart';
 
-/// Pink pill button with a soft shadow. While [isLoading] it shows a spinner
+/// Pink pill button with a soft shadow. With [onPressed] `null` it is disabled:
+/// dimmed pink, no shadow (e.g. until a form is valid).
+/// While [isLoading] it shows a spinner
 /// and ignores taps (keeping its color, like the Figma loading state);
 /// [isSuccess] shows a check mark.
 class PrimaryButton extends StatelessWidget {
@@ -29,6 +31,7 @@ class PrimaryButton extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final onPink = context.palette.cardOnPrimary;
     final busy = isLoading || isSuccess;
+    final enabled = onPressed != null || busy;
 
     final Widget content;
     if (isLoading) {
@@ -48,6 +51,7 @@ class PrimaryButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: label,
+      enabled: enabled,
       excludeSemantics: busy,
       child: Container(
         width: width,
@@ -57,11 +61,12 @@ class PrimaryButton extends StatelessWidget {
             Radius.circular(AppSizes.buttonHeight / 2),
           ),
           boxShadow: [
-            BoxShadow(
-              color: scheme.shadow.withValues(alpha: 0.25),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
+            if (enabled)
+              BoxShadow(
+                color: scheme.shadow.withValues(alpha: 0.25),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
           ],
         ),
         child: AbsorbPointer(
@@ -71,6 +76,8 @@ class PrimaryButton extends StatelessWidget {
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
               padding: EdgeInsets.zero,
+              disabledBackgroundColor: scheme.primary.withValues(alpha: 0.4),
+              disabledForegroundColor: onPink.withValues(alpha: 0.85),
             ),
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),

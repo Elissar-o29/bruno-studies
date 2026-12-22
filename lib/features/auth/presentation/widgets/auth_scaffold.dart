@@ -6,11 +6,15 @@ import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/bruno_image.dart';
 import '../../../../shared/widgets/wave_header.dart';
+import 'auth_floating_bruno.dart';
 
 /// Shared layout of Login / Create account / Verify email:
-/// wave header with back arrow → title + subtitle → [children] → Bruno.
-/// Scrolls when the keyboard is open; Bruno sits at the bottom otherwise.
-class AuthScaffold extends StatelessWidget {
+/// pinned wave header with back arrow → title + subtitle → [children] → Bruno.
+///
+/// The form scrolls under the header. Bruno sits at the bottom of the content
+/// (as in the design) and glides into the header while the keyboard is open,
+/// so he stays visible while typing (see [AuthFloatingBruno]).
+class AuthScaffold extends StatefulWidget {
   const AuthScaffold({
     super.key,
     required this.title,
@@ -29,71 +33,136 @@ class AuthScaffold extends StatelessWidget {
   final BrunoReaction? brunoReaction;
 
   @override
+  State<AuthScaffold> createState() => _AuthScaffoldState();
+}
+
+class _AuthScaffoldState extends State<AuthScaffold>
+    with SingleTickerProviderStateMixin {
+  final ScrollController _scroll = ScrollController();
+
+  /// Bumped when the scroll content changes size (Bruno's bottom spot moves).
+  final ValueNotifier<int> _contentChanged = ValueNotifier(0);
+
+  late final AnimationController _keyboard = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+  );
+
+  late final CurvedAnimation _keyboardCurve = CurvedAnimation(
+    parent: _keyboard,
+    curve: Curves.easeInOutCubic,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    keyboardOpen ? _keyboard.forward() : _keyboard.reverse();
+  }
+
+  @override
+  void dispose() {
+    _keyboardCurve.dispose();
+    _keyboard.dispose();
+    _scroll.dispose();
+    _contentChanged.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                WaveHeader(
-                  height: AppSizes.authWaveHeight,
-                  child: SafeArea(
-                    bottom: false,
-                    child: Align(
-                      alignment: Alignment.topLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.xs),
-                        child: IconButton(
-                          tooltip: AppStrings.back,
-                          iconSize: AppSizes.iconLg,
-                          color: context.palette.cardOnPrimary,
-                          icon: const Icon(Icons.arrow_back),
-                          onPressed: onBack,
-                        ),
+      body: LayoutBuilder(
+        builder: (context, box) => Stack(
+          children: [
+            Positioned.fill(
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (_) {
+                  _contentChanged.value++;
+                  return false;
+                },
+                child: CustomScrollView(
+                  controller: _scroll,
+                  slivers: [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: AppSizes.authWaveHeight),
+                          AppSpacing.gapLg,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  widget.title,
+                                  style: textTheme.headlineLarge,
+                                ),
+                                AppSpacing.gapXxs,
+                                DefaultTextStyle.merge(
+                                  style: textTheme.bodyLarge?.copyWith(
+                                    color: context.palette.textSecondary,
+                                  ),
+                                  child: widget.subtitle,
+                                ),
+                                AppSpacing.gapXl,
+                                ...widget.children,
+                              ],
+                            ),
+                          ),
+                          const Spacer(),
+                          AppSpacing.gapLg,
+                          // Bruno's spot when the keyboard is closed; he is
+                          // drawn by the overlay below.
+                          const SizedBox(height: AppSizes.brunoAuth),
+                          const SafeArea(top: false, child: AppSpacing.gapMd),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: WaveHeader(
+                height: AppSizes.authWaveHeight,
+                child: SafeArea(
+                  bottom: false,
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.xs),
+                      child: IconButton(
+                        tooltip: AppStrings.back,
+                        iconSize: AppSizes.iconLg,
+                        color: context.palette.cardOnPrimary,
+                        icon: const Icon(Icons.arrow_back),
+                        onPressed: widget.onBack,
                       ),
                     ),
                   ),
                 ),
-                AppSpacing.gapLg,
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(title, style: textTheme.headlineLarge),
-                      AppSpacing.gapXxs,
-                      DefaultTextStyle.merge(
-                        style: textTheme.bodyLarge?.copyWith(
-                          color: context.palette.textSecondary,
-                        ),
-                        child: subtitle,
-                      ),
-                      AppSpacing.gapXl,
-                      ...children,
-                    ],
-                  ),
-                ),
-                const Spacer(),
-                AppSpacing.gapLg,
-                Center(
-                  child: BrunoImage(
-                    size: AppSizes.brunoAuth,
-                    mood: brunoMood,
-                    reaction: brunoReaction,
-                  ),
-                ),
-                const SafeArea(top: false, child: AppSpacing.gapMd),
-              ],
+              ),
             ),
-          ),
-        ],
+            AuthFloatingBruno(
+              area: box.biggest,
+              progress: _keyboardCurve,
+              scroll: _scroll,
+              contentChanged: _contentChanged,
+              mood: widget.brunoMood,
+              reaction: widget.brunoReaction,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -12,6 +12,9 @@ abstract final class AppSizes {
   static const double brunoAuth = 160;
   static const double brunoStartup = 200;
 
+  /// Bruno inside the wave header while the keyboard is open.
+  static const double brunoHeader = 72;
+
   // Wave headers
   static const double authWaveHeight = 165;
 

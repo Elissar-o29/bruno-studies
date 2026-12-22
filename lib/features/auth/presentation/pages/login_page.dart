@@ -10,7 +10,7 @@ import '../../../../shared/widgets/app_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../cubit/auth_form_state.dart';
 import '../cubit/login_cubit.dart';
-import '../utils/auth_validators.dart';
+import '../utils/auth_form_fields.dart';
 import '../utils/auth_navigation.dart';
 import '../utils/bruno_form_reactions.dart';
 import '../widgets/auth_footer_link.dart';
@@ -25,9 +25,9 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> with BrunoFormReactions {
-  final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  AuthFormFields _form = const AuthFormFields.login();
 
   @override
   void dispose() {
@@ -36,9 +36,13 @@ class _LoginPageState extends State<LoginPage> with BrunoFormReactions {
     super.dispose();
   }
 
+  void _update(AuthFormFields form) {
+    if (mounted) setState(() => _form = form);
+  }
+
   void _submit() {
+    if (!_form.canSubmit) return _update(_form.touchAll());
     FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) return;
     context.read<LoginCubit>().submit(
       email: _email.text,
       password: _password.text,
@@ -61,34 +65,37 @@ class _LoginPageState extends State<LoginPage> with BrunoFormReactions {
           brunoReaction: brunoReaction,
           onBack: () => goBackToStartup(context),
           children: [
-            Form(
-              key: _formKey,
-              child: AutofillGroup(
-                child: Column(
-                  children: [
-                    AppTextField(
-                      label: AppStrings.emailLabel,
-                      controller: _email,
-                      enabled: !state.isLoading,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      autofillHints: const [AutofillHints.email],
-                      validator: AuthValidators.email,
-                    ),
-                    AppSpacing.gapSm,
-                    AppTextField(
-                      label: AppStrings.passwordLabel,
-                      controller: _password,
-                      enabled: !state.isLoading,
-                      isPassword: true,
-                      textInputAction: TextInputAction.done,
-                      autofillHints: const [AutofillHints.password],
-                      validator: AuthValidators.passwordRequired,
-                      onPasswordStateChanged: reportPassword(_password),
-                      onSubmitted: (_) => _submit(),
-                    ),
-                  ],
-                ),
+            AutofillGroup(
+              child: Column(
+                children: [
+                  AppTextField(
+                    label: AppStrings.emailLabel,
+                    controller: _email,
+                    enabled: !state.isLoading,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [AutofillHints.email],
+                    errorText: _form.errorFor(AuthField.email),
+                    onChanged: (v) =>
+                        _update(_form.changed(AuthField.email, v)),
+                    onLeave: () => _update(_form.left(AuthField.email)),
+                  ),
+                  AppSpacing.gapSm,
+                  AppTextField(
+                    label: AppStrings.passwordLabel,
+                    controller: _password,
+                    enabled: !state.isLoading,
+                    isPassword: true,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.password],
+                    errorText: _form.errorFor(AuthField.password),
+                    onChanged: (v) =>
+                        _update(_form.changed(AuthField.password, v)),
+                    onLeave: () => _update(_form.left(AuthField.password)),
+                    onPasswordStateChanged: reportPassword(_password),
+                    onSubmitted: (_) => _submit(),
+                  ),
+                ],
               ),
             ),
             AppSpacing.gapLg,
@@ -96,7 +103,7 @@ class _LoginPageState extends State<LoginPage> with BrunoFormReactions {
               child: PrimaryButton(
                 label: AppStrings.loginButton,
                 isLoading: state.isLoading,
-                onPressed: _submit,
+                onPressed: _form.canSubmit ? _submit : null,
               ),
             ),
             AppSpacing.gapSm,
