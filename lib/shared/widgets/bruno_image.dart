@@ -3,12 +3,16 @@ import 'package:rive/rive.dart' as rive;
 
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_strings.dart';
+import '../bruno/bruno_frame.dart';
 import '../bruno/bruno_mood.dart';
 import '../bruno/bruno_rig.dart';
 
 export '../bruno/bruno_mood.dart';
 
 /// Bruno the bear, animated from `assets/rive/bruno.riv`.
+///
+/// [size] is the bear's own height (the artboard's empty margins are cropped,
+/// see [BrunoFrame]); he is centered in a [size] × [size] box.
 ///
 /// [mood] is the lasting mood; changing it to happy / sad plays that once.
 /// [reaction] replays happy / sad every time a new one is passed.
@@ -116,13 +120,43 @@ class _BrunoImageState extends State<BrunoImage> {
                 builder: (context, state) => switch (state) {
                   rive.RiveLoading() => const SizedBox.shrink(),
                   rive.RiveFailed() => const _Placeholder(),
-                  rive.RiveLoaded(:final controller) => rive.RiveWidget(
-                    controller: controller,
-                    fit: rive.Fit.contain,
+                  rive.RiveLoaded(:final controller) => _Cropped(
+                    size: widget.size,
+                    child: rive.RiveWidget(
+                      controller: controller,
+                      fit: rive.Fit.contain,
+                    ),
                   ),
                 },
               ),
       ),
+    );
+  }
+}
+
+/// Scales the whole artboard so the bear ([BrunoFrame]) is [size] tall and
+/// centered in the [size] × [size] box; the empty artboard margins fall
+/// outside the box (transparent, not clipped, so no frame gets cut).
+class _Cropped extends StatelessWidget {
+  const _Cropped({required this.size, required this.child});
+
+  final double size;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = size / BrunoFrame.height;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned(
+          left: (size - BrunoFrame.width * scale) / 2 - BrunoFrame.left * scale,
+          top: -BrunoFrame.top * scale,
+          width: BrunoFrame.artboardWidth * scale,
+          height: BrunoFrame.artboardHeight * scale,
+          child: child,
+        ),
+      ],
     );
   }
 }

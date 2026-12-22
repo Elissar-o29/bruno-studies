@@ -12,8 +12,8 @@ import 'auth_floating_bruno.dart';
 /// pinned wave header with back arrow → title + subtitle → [children] → Bruno.
 ///
 /// The form scrolls under the header. Bruno sits at the bottom of the content
-/// (as in the design) and glides into the header while the keyboard is open,
-/// so he stays visible while typing (see [AuthFloatingBruno]).
+/// (as in the design) and glides up beside the title while the keyboard is
+/// open, so he stays visible while typing (see [AuthFloatingBruno]).
 class AuthScaffold extends StatefulWidget {
   const AuthScaffold({
     super.key,
@@ -39,6 +39,10 @@ class AuthScaffold extends StatefulWidget {
 class _AuthScaffoldState extends State<AuthScaffold>
     with SingleTickerProviderStateMixin {
   final ScrollController _scroll = ScrollController();
+
+  /// Title + subtitle; Bruno lines up beside it while the keyboard is open.
+  final GlobalKey _titleKey = GlobalKey();
+  final GlobalKey _contentKey = GlobalKey();
 
   /// Bumped when the scroll content changes size (Bruno's bottom spot moves).
   final ValueNotifier<int> _contentChanged = ValueNotifier(0);
@@ -89,6 +93,7 @@ class _AuthScaffoldState extends State<AuthScaffold>
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: Column(
+                        key: _contentKey,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           const SizedBox(height: AppSizes.authWaveHeight),
@@ -100,16 +105,23 @@ class _AuthScaffoldState extends State<AuthScaffold>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text(
-                                  widget.title,
-                                  style: textTheme.headlineLarge,
-                                ),
-                                AppSpacing.gapXxs,
-                                DefaultTextStyle.merge(
-                                  style: textTheme.bodyLarge?.copyWith(
-                                    color: context.palette.textSecondary,
-                                  ),
-                                  child: widget.subtitle,
+                                Column(
+                                  key: _titleKey,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Text(
+                                      widget.title,
+                                      style: textTheme.headlineLarge,
+                                    ),
+                                    AppSpacing.gapXxs,
+                                    DefaultTextStyle.merge(
+                                      style: textTheme.bodyLarge?.copyWith(
+                                        color: context.palette.textSecondary,
+                                      ),
+                                      child: widget.subtitle,
+                                    ),
+                                  ],
                                 ),
                                 AppSpacing.gapXl,
                                 ...widget.children,
@@ -121,7 +133,12 @@ class _AuthScaffoldState extends State<AuthScaffold>
                           // Bruno's spot when the keyboard is closed; he is
                           // drawn by the overlay below.
                           const SizedBox(height: AppSizes.brunoAuth),
-                          const SafeArea(top: false, child: AppSpacing.gapMd),
+                          const SafeArea(
+                            top: false,
+                            child: SizedBox(
+                              height: AppSizes.brunoAuthBottomGap,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -157,6 +174,8 @@ class _AuthScaffoldState extends State<AuthScaffold>
               area: box.biggest,
               progress: _keyboardCurve,
               scroll: _scroll,
+              contentKey: _contentKey,
+              titleKey: _titleKey,
               contentChanged: _contentChanged,
               mood: widget.brunoMood,
               reaction: widget.brunoReaction,

@@ -42,9 +42,11 @@ Widget _screen(Brightness brightness, {required double keyboard}) =>
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: _theme(brightness),
+          // Short texts: the test font draws wide squares, and a long title
+          // would reach into Bruno's rect beside it.
           home: AuthScaffold(
-            title: 'Welcome Back!',
-            subtitle: const Text('login to open the app'),
+            title: 'Hi!',
+            subtitle: const Text('log in'),
             onBack: () {},
             children: const [SizedBox(height: 200)],
           ),
@@ -132,7 +134,7 @@ void main() {
     });
 
     testWidgets('${brightness.name}, keyboard open: nothing paints behind '
-        'Bruno in the header', (tester) async {
+        'Bruno beside the title', (tester) async {
       await tester.pumpWidget(_screen(brightness, keyboard: 0));
       await tester.pumpAndSettle();
       await tester.pumpWidget(_screen(brightness, keyboard: 300));

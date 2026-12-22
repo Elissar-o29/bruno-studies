@@ -8,12 +8,15 @@ abstract final class AppSizes {
   static const double iconMd = 24;
   static const double iconLg = 28;
 
-  // Bruno
-  static const double brunoAuth = 160;
-  static const double brunoStartup = 200;
+  // Bruno — the bear's own height (BrunoImage crops the artboard margins).
+  static const double brunoAuth = 120;
+  static const double brunoStartup = 145;
 
-  /// Bruno inside the wave header while the keyboard is open.
-  static const double brunoHeader = 72;
+  /// Login / Create account: Bruno beside the title while the keyboard is open.
+  static const double brunoBesideTitle = 76;
+
+  /// Auth screens: space between Bruno's feet and the bottom safe area.
+  static const double brunoAuthBottomGap = 64;
 
   // Wave headers
   static const double authWaveHeight = 165;

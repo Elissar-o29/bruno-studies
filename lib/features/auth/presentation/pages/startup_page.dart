@@ -34,7 +34,7 @@ class StartupPage extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const BrunoImage(size: AppSizes.brunoStartup),
-                      AppSpacing.gapMd,
+                      AppSpacing.gapXl,
                       Text(
                         AppStrings.appName,
                         style: theme.textTheme.headlineLarge?.copyWith(
