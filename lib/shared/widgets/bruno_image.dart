@@ -25,6 +25,12 @@ class BrunoImage extends StatefulWidget {
   final BrunoMood mood;
   final BrunoReaction? reaction;
 
+  /// Tests only: when set, Bruno is built by this instead of Rive, so widget
+  /// tests never load the native Rive library (it crashes the Windows test
+  /// host). Set for every test in `test/flutter_test_config.dart`.
+  @visibleForTesting
+  static WidgetBuilder? debugBuilder;
+
   @override
   State<BrunoImage> createState() => _BrunoImageState();
 }
@@ -37,7 +43,7 @@ class _BrunoImageState extends State<BrunoImage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (BrunoImage.debugBuilder == null) _load();
   }
 
   /// Loads the file ourselves so any failure (missing asset, bad file, native
@@ -86,12 +92,15 @@ class _BrunoImageState extends State<BrunoImage> {
   @override
   Widget build(BuildContext context) {
     final loader = _loader;
+    final debugBuilder = BrunoImage.debugBuilder;
     return Semantics(
       label: AppStrings.brunoSemantics,
       image: true,
       child: SizedBox.square(
         dimension: widget.size,
-        child: _failed
+        child: debugBuilder != null
+            ? debugBuilder(context)
+            : _failed
             ? const _Placeholder()
             : loader == null
             ? const SizedBox.shrink() // loading
