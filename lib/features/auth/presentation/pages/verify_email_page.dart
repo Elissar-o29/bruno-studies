@@ -44,7 +44,10 @@ class VerifyEmailPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [const Text(AppStrings.verifySentTo), Text(email)],
           ),
-          brunoMood: verified ? BrunoMood.happy : BrunoMood.thinking,
+          bottom: BrunoImage(
+            size: AppSizes.brunoAuth,
+            mood: verified ? BrunoMood.happy : BrunoMood.thinking,
+          ),
           onBack: () => context.read<AuthCubit>().logout(),
           children: verified
               ? [

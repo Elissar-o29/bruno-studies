@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_strings.dart';
@@ -6,6 +8,9 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../bruno/password_privacy.dart';
+import 'field_peek.dart';
+
+export 'field_peek.dart';
 
 enum AppTextFieldStyle {
   /// Gray (light) / dark-gray (dark) fill — auth screens.
@@ -35,6 +40,7 @@ class AppTextField extends StatefulWidget {
     this.errorText,
     this.onChanged,
     this.onLeave,
+    this.peek,
   });
 
   final String label;
@@ -57,6 +63,9 @@ class AppTextField extends StatefulWidget {
 
   /// Called when the field loses focus.
   final VoidCallback? onLeave;
+
+  /// Drawn behind the field box, peeking over its top edge (see [FieldPeek]).
+  final FieldPeek? peek;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -109,48 +118,98 @@ class _AppTextFieldState extends State<AppTextField> {
         ? AppColors.dark
         : theme.colorScheme.onSurface;
 
+    final peek = widget.peek;
+    final field = TextFormField(
+      controller: widget.controller,
+      focusNode: _focusNode,
+      enabled: widget.enabled,
+      obscureText: _obscured,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      autofillHints: widget.autofillHints,
+      validator: widget.validator,
+      onFieldSubmitted: widget.onSubmitted,
+      onChanged: widget.onChanged,
+      // When focused, also scroll the peeking widget above into view.
+      scrollPadding: EdgeInsets.fromLTRB(
+        _scrollPadding,
+        _scrollPadding + (peek?.aboveField ?? 0),
+        _scrollPadding,
+        _scrollPadding,
+      ),
+      style: theme.textTheme.bodyLarge?.copyWith(color: textColor),
+      cursorColor: theme.colorScheme.primary,
+      decoration: InputDecoration(
+        // Always opaque: a peeking widget hides behind the field box.
+        filled: true,
+        fillColor: fill,
+        errorText: widget.errorText,
+        errorMaxLines: 2,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.md,
+        ),
+        border: _border(),
+        enabledBorder: _border(),
+        disabledBorder: _border(),
+        focusedBorder: _border(theme.colorScheme.primary),
+        errorBorder: _border(theme.colorScheme.error),
+        focusedErrorBorder: _border(theme.colorScheme.error),
+        suffixIcon: widget.isPassword
+            ? _eyeButton(palette.textSecondary)
+            : null,
+      ),
+    );
+
+    final label = Text(widget.label, style: theme.textTheme.bodyLarge);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Room for the part of [peek] that rises above the label row.
+        if (peek != null)
+          SizedBox(height: math.max(0, peek.aboveField - _labelRow(context))),
         Padding(
           padding: const EdgeInsets.only(left: AppSpacing.md),
-          child: Text(widget.label, style: theme.textTheme.bodyLarge),
+          child: label,
         ),
         AppSpacing.gapXxs,
-        TextFormField(
-          controller: widget.controller,
-          focusNode: _focusNode,
-          enabled: widget.enabled,
-          obscureText: _obscured,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          autofillHints: widget.autofillHints,
-          validator: widget.validator,
-          onFieldSubmitted: widget.onSubmitted,
-          onChanged: widget.onChanged,
-          style: theme.textTheme.bodyLarge?.copyWith(color: textColor),
-          cursorColor: theme.colorScheme.primary,
-          decoration: InputDecoration(
-            fillColor: fill,
-            errorText: widget.errorText,
-            errorMaxLines: 2,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            border: _border(),
-            enabledBorder: _border(),
-            disabledBorder: _border(),
-            focusedBorder: _border(theme.colorScheme.primary),
-            errorBorder: _border(theme.colorScheme.error),
-            focusedErrorBorder: _border(theme.colorScheme.error),
-            suffixIcon: widget.isPassword
-                ? _eyeButton(palette.textSecondary)
-                : null,
+        if (peek == null)
+          field
+        else
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                top: -peek.aboveField,
+                right: peek.right,
+                width: peek.size,
+                height: peek.size,
+                child: peek.child,
+              ),
+              field, // painted last: on top of the peeking widget
+            ],
           ),
-        ),
       ],
     );
+  }
+
+  static const double _scrollPadding = 20; // Flutter's default
+
+  /// Height of the label + the gap under it, laid out like the [Text] above.
+  double _labelRow(BuildContext context) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: widget.label,
+        style: DefaultTextStyle.of(context).style
+            .merge(Theme.of(context).textTheme.bodyLarge),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+    return height + AppSpacing.xxs;
   }
 
   Widget _eyeButton(Color color) => IconButton(

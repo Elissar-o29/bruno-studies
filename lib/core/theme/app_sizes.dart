@@ -10,13 +10,17 @@ abstract final class AppSizes {
 
   // Bruno — the bear's own height (BrunoImage crops the artboard margins).
   static const double brunoAuth = 120;
-  static const double brunoStartup = 145;
+  static const double brunoStartup = 200;
 
-  /// Login / Create account: Bruno beside the title while the keyboard is open.
-  static const double brunoBesideTitle = 76;
-
-  /// Auth screens: space between Bruno's feet and the bottom safe area.
+  /// Verify email: space between Bruno's feet and the bottom safe area.
   static const double brunoAuthBottomGap = 64;
+
+  /// Login / Create account: Bruno peeking from behind the Email field
+  /// (measured on the dark designs: ears 127 dp wide, 135 dp above the field).
+  static const double brunoPeek = 195;
+
+  /// Top of Bruno's [brunoPeek] box above the Email field's top edge.
+  static const double brunoPeekAboveField = 148;
 
   // Wave headers
   static const double authWaveHeight = 165;

@@ -1,9 +1,13 @@
 import 'package:flutter/widgets.dart';
 
-import '../../../../shared/bruno/bruno_mood.dart';
+import '../../../../core/theme/app_sizes.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/bruno/password_privacy.dart';
+import '../../../../shared/widgets/bruno_image.dart';
+import '../../../../shared/widgets/field_peek.dart';
 
 /// Bruno behaviour shared by Login and Create account:
+/// - peeks from behind the Email field ([brunoPeek])
 /// - idle, or cover eyes while a hidden password field is focused
 /// - sad (once) every time sign-in / sign-up fails
 mixin BrunoFormReactions<T extends StatefulWidget> on State<T> {
@@ -20,6 +24,18 @@ mixin BrunoFormReactions<T extends StatefulWidget> on State<T> {
       BrunoMood.sad,
       previous: brunoReaction,
     ),
+  );
+
+  /// Bruno peeking from behind the Email field, as in the design.
+  FieldPeek brunoPeek(BrunoMood mood) => FieldPeek(
+    child: BrunoImage(
+      size: AppSizes.brunoPeek,
+      mood: mood,
+      reaction: brunoReaction,
+    ),
+    size: AppSizes.brunoPeek,
+    aboveField: AppSizes.brunoPeekAboveField,
+    right: AppSpacing.sm,
   );
 
   /// Rebuilds [builder] with idle / coverEyes as the eyes state changes.

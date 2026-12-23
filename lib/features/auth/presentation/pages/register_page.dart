@@ -75,8 +75,6 @@ class _RegisterPageState extends State<RegisterPage> with BrunoFormReactions {
         (mood) => AuthScaffold(
           title: AppStrings.registerTitle,
           subtitle: const Text(AppStrings.registerSubtitle),
-          brunoMood: mood,
-          brunoReaction: brunoReaction,
           onBack: () => goBackToStartup(context),
           children: [
             AutofillGroup(
@@ -84,6 +82,7 @@ class _RegisterPageState extends State<RegisterPage> with BrunoFormReactions {
                 children: [
                   AppTextField(
                     label: AppStrings.emailLabel,
+                    peek: brunoPeek(mood),
                     controller: _email,
                     enabled: !state.isLoading,
                     keyboardType: TextInputType.emailAddress,

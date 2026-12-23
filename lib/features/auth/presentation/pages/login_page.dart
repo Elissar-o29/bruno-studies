@@ -61,8 +61,6 @@ class _LoginPageState extends State<LoginPage> with BrunoFormReactions {
         (mood) => AuthScaffold(
           title: AppStrings.loginTitle,
           subtitle: const Text(AppStrings.loginSubtitle),
-          brunoMood: mood,
-          brunoReaction: brunoReaction,
           onBack: () => goBackToStartup(context),
           children: [
             AutofillGroup(
@@ -70,6 +68,7 @@ class _LoginPageState extends State<LoginPage> with BrunoFormReactions {
                 children: [
                   AppTextField(
                     label: AppStrings.emailLabel,
+                    peek: brunoPeek(mood),
                     controller: _email,
                     enabled: !state.isLoading,
                     keyboardType: TextInputType.emailAddress,
